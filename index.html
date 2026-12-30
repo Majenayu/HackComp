@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company Search · FileSure</title>
+<meta name="description" content="Find Indian companies by name, old name or company number (CIN), even with a spelling mistake.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#q">Skip to search</a>
+
+<header class="header">
+  <div class="wrap header-in">
+    <a class="brand" href="./" aria-label="FileSure Company Search, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b3b5e"/><path d="M10 8.5h12v3.2h-8.4v3.6h7.4v3.2h-7.4v5h-3.6z" fill="#fff"/></svg>
+      <span class="brand-name">FileSure</span>
+      <span class="brand-sep" aria-hidden="true"></span>
+      <span class="brand-product">Company search</span>
+    </a>
+  </div>
+</header>
+
+<noscript><p class="wrap notice">Company search needs JavaScript. Please enable it and reload the page.</p></noscript>
+
+<main>
+  <section class="search-panel">
+    <div class="wrap">
+      <h1>Search companies</h1>
+      <p class="lede">Search by company name, former name, or company number (CIN). Spelling mistakes are fine.</p>
+      <form id="searchForm" class="search-form" role="search" autocomplete="off">
+        <label class="visually-hidden" for="q">Company name, former name, or CIN</label>
+        <div class="search-field">
+          <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <input id="q" type="search" maxlength="120" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false"
+                 placeholder="e.g. Kaveriya Trading or U77625KA1992PTC100548" aria-describedby="examples">
+          <button id="clearBtn" class="clear-btn" type="button" hidden aria-label="Clear search">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+      <p id="examples" class="examples">
+        Examples:
+        <button type="button" class="link" data-example="Kaveriya Tradng">Kaveriya Tradng</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" class="link" data-example="Everline Foods">Everline Foods</button> <span class="muted">(former name)</span>
+        <span aria-hidden="true">·</span>
+        <button type="button" class="link" data-example="U77625KA">U77625KA</button> <span class="muted">(partial CIN)</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap results-section" aria-label="Results">
+    <div id="statusTabs" class="status-tabs" role="group" aria-label="Filter by status"></div>
+    <div class="filter-bar">
+      <div class="filters">
+        <label class="field">
+          <span>State</span>
+          <select id="stateFilter"><option value="">All states</option></select>
+        </label>
+        <label class="field">
+          <span>Sort by</span>
+          <select id="sortSelect">
+            <option value="relevance">Best match</option>
+            <option value="name">Name (A–Z)</option>
+            <option value="newest">Incorporated (newest)</option>
+            <option value="oldest">Incorporated (oldest)</option>
+            <option value="capital">Paid-up capital (highest)</option>
+          </select>
+        </label>
+        <button id="resetBtn" type="button" class="btn btn-quiet" hidden>Clear all</button>
+      </div>
+    </div>
+
+    <p id="count" class="result-count" role="status" aria-live="polite">Loading companies…</p>
+
+    <div id="skeleton" class="result-list" aria-hidden="true">
+      <div class="row sk"><i class="sk-line w45"></i><i class="sk-line w25"></i><i class="sk-line w70"></i></div>
+      <div class="row sk"><i class="sk-line w35"></i><i class="sk-line w20"></i><i class="sk-line w60"></i></div>
+      <div class="row sk"><i class="sk-line w50"></i><i class="sk-line w25"></i><i class="sk-line w65"></i></div>
+      <div class="row sk"><i class="sk-line w40"></i><i class="sk-line w20"></i><i class="sk-line w70"></i></div>
+    </div>
+    <div id="resultsWrap" class="result-list" hidden>
+      <div class="list-head" aria-hidden="true">
+        <span>Company</span><span>Company number (CIN)</span><span>State</span><span>Incorporated</span><span>Paid-up capital</span><span>Status</span>
+      </div>
+      <ol id="results" class="rows"></ol>
+    </div>
+    <div id="empty" class="empty" hidden></div>
+    <nav id="pager" class="pager" aria-label="Result pages" hidden></nav>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <span>FileSure · Company search demo</span>
+    <span>Sample data: 600 companies from companies.csv. Not official MCA records.</span>
+  </div>
+</footer>
+
+<dialog id="detail" aria-labelledby="detailTitle">
+  <div class="dialog-head">
+    <span class="dialog-kicker">Company details</span>
+    <button id="detailClose" type="button" class="icon-btn" aria-label="Close">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div id="detailBody" class="dialog-body"></div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
